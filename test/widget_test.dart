@@ -1,30 +1,34 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:masroofy_app/main.dart';
+import 'package:masroofy_app/app.dart';
+import 'package:masroofy_app/core/router/app_router.dart';
+import 'package:masroofy_app/features/dashboard/screens/dashboard_screen.dart';
+import 'package:masroofy_app/features/fixed_expenses/screens/fixed_expenses_screen.dart';
+import 'package:masroofy_app/features/transactions/screens/transactions_screen.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('App boots with 3 navigation tabs and switches cleanly', (
+    WidgetTester tester,
+  ) async {
+    final router = createAppRouter();
+    addTearDown(router.dispose);
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    await tester.pumpWidget(MasroofyApp(router: router));
+    await tester.pumpAndSettle();
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    expect(find.byType(DashboardScreen), findsOneWidget);
+    expect(find.byType(NavigationBar), findsOneWidget);
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.tap(find.text('Transactions'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TransactionsScreen), findsOneWidget);
+
+    await tester.tap(find.text('Fixed'));
+    await tester.pumpAndSettle();
+    expect(find.byType(FixedExpensesScreen), findsOneWidget);
+
+    await tester.tap(find.text('Home'));
+    await tester.pumpAndSettle();
+    expect(find.byType(DashboardScreen), findsOneWidget);
   });
 }
